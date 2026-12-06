@@ -101,6 +101,10 @@ export const getNglUrl = (path?: string) => {
     return getSubdomainUrl('ngl') + (path && !path.startsWith('/') ? '/' + path : path || '')
 }
 
+export const getAnnouncementUrl = (path?: string) => {
+    return getSubdomainUrl('announcement') + (path && !path.startsWith('/') ? '/' + path : path || '')
+}
+
 export const getBackendBaseUrl = () => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api'
     return apiUrl.replace(/\/api\/?$/, '').replace(/\/$/, '')

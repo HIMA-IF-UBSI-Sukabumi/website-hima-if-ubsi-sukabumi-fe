@@ -47,6 +47,21 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         }
     }
 
+    // Serve rules for announcement subdomain
+    if (subdomain === 'announcement') {
+        return {
+            rules: [
+                {
+                    userAgent: '*',
+                    allow: '/',
+                    disallow: ['/api/', '/_next/', '/s/'],
+                },
+            ],
+            sitemap: `${currentBaseUrl}/sitemap.xml`,
+            host: currentBaseUrl,
+        }
+    }
+
     // Serve rules for suaramu & ngl subdomains
     if (subdomain === 'suaramu' || subdomain === 'ngl') {
         return {

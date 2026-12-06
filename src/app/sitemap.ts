@@ -102,6 +102,61 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         return [...staticRoutes, ...categoryRoutes, ...newsRoutes]
     }
 
+    // ── ANNOUNCEMENT SUBDOMAIN SITEMAP ──
+    if (subdomain === 'announcement') {
+        const staticRoutes: MetadataRoute.Sitemap = [
+            {
+                url: `${currentBaseUrl}`,
+                lastModified: new Date(),
+                changeFrequency: 'daily',
+                priority: 1.0,
+            },
+        ]
+
+        const announcementRoutes: MetadataRoute.Sitemap = []
+        try {
+            let cursor: string | null = null
+            let collected = 0
+            const MAX_ITEMS = 500
+
+            while (collected < MAX_ITEMS) {
+                const url = new URL(`${apiUrl}/announcements`)
+                url.searchParams.set('per_page', '50')
+                if (cursor) url.searchParams.set('cursor', cursor)
+
+                const res = await fetch(url.toString(), {
+                    next: { revalidate: 60 * 60 },
+                })
+                if (!res.ok) break
+
+                const json = await res.json()
+                const items: Array<{
+                    slug: string
+                    updated_at?: string
+                }> = json?.data ?? []
+
+                if (items.length === 0) break
+
+                for (const item of items) {
+                    announcementRoutes.push({
+                        url: `${currentBaseUrl}/${item.slug}`,
+                        lastModified: item.updated_at ? new Date(item.updated_at) : new Date(),
+                        changeFrequency: 'weekly' as const,
+                        priority: 0.9,
+                    })
+                }
+
+                collected += items.length
+                cursor = json?.next_cursor ? String(json.next_cursor) : null
+                if (!cursor) break
+            }
+        } catch {
+            // ignore
+        }
+
+        return [...staticRoutes, ...announcementRoutes]
+    }
+
     // ── MAIN PORTAL SITEMAP ──
     const portalStaticRoutes: MetadataRoute.Sitemap = [
         {
