@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import AnnouncementFooter from '@/modules/announcements/components/AnnouncementFooter'
 import { getAnnouncementUrl } from '@/lib/utils'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,10 +66,5 @@ export default function AnnouncementsLayout({
 }: Readonly<{
     children: React.ReactNode
 }>) {
-    return (
-        <div className="flex min-h-screen flex-col bg-gray-50/50">
-            <main className="flex-1">{children}</main>
-            <AnnouncementFooter />
-        </div>
-    )
+    return <>{children}</>
 }

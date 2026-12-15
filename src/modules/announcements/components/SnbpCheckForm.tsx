@@ -15,6 +15,7 @@ type SnbpCheckFormProps = {
     slug: string
     identifierLabel: string
     identifierPlaceholder: string
+    introContent?: string | null
     onResult: (result: AnnouncementCheckResponse) => void
     onForbidden?: () => void
 }
@@ -23,6 +24,7 @@ const SnbpCheckForm = ({
     slug,
     identifierLabel,
     identifierPlaceholder,
+    introContent,
     onResult,
     onForbidden,
 }: SnbpCheckFormProps) => {
@@ -74,14 +76,21 @@ const SnbpCheckForm = ({
     }
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8">
+        <div className="space-y-5">
+            {introContent && (
+                <div
+                    className="prose prose-sm prose-invert max-w-none text-gray-200 pb-4 border-b border-white/10"
+                    dangerouslySetInnerHTML={{ __html: introContent }}
+                />
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label
                         htmlFor="snbp-identifier"
-                        className="block text-sm font-bold text-gray-800 mb-2"
+                        className="block text-sm font-semibold text-gray-200 mb-2"
                     >
-                        {identifierLabel}
+                        Masukkan {identifierLabel} Anda untuk melihat hasil
                     </label>
                     <div className="flex flex-col sm:flex-row gap-3">
                         <input
@@ -92,12 +101,12 @@ const SnbpCheckForm = ({
                             placeholder={identifierPlaceholder}
                             disabled={mutation.isPending}
                             autoComplete="off"
-                            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/70 text-gray-900 text-sm sm:text-base placeholder:text-gray-400 focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition disabled:opacity-60"
+                            className="flex-1 px-4 py-3 rounded-xl border border-white/20 bg-white/10 text-white text-sm sm:text-base placeholder:text-gray-400 focus:bg-white/15 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/25 transition disabled:opacity-60"
                         />
                         <button
                             type="submit"
                             disabled={mutation.isPending}
-                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 active:scale-[0.99] transition disabled:opacity-60 cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold active:scale-[0.99] transition disabled:opacity-60 cursor-pointer shrink-0 shadow-lg shadow-sky-900/30"
                         >
                             <FiSearch className="w-4 h-4" />
                             {mutation.isPending ? 'Memeriksa...' : 'Lihat Hasil'}
@@ -108,7 +117,7 @@ const SnbpCheckForm = ({
                 {errorMessage && (
                     <div
                         role="alert"
-                        className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"
+                        className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-500/20 border border-red-400/30 text-red-200 text-sm"
                     >
                         <FiAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                         <span>{errorMessage}</span>

@@ -11,6 +11,7 @@ import {
 import AnnouncementNavbar, {
     type AnnouncementFilterType,
 } from '@/modules/announcements/components/AnnouncementNavbar'
+import AnnouncementFooter from '@/modules/announcements/components/AnnouncementFooter'
 import AnnouncementCard from '@/modules/announcements/components/AnnouncementCard'
 
 type ModuleAnnouncementListPageProps = {
@@ -72,7 +73,7 @@ const ModuleAnnouncementListPage = ({
               : 'Semua Pengumuman'
 
     return (
-        <>
+        <div className="flex min-h-screen flex-col bg-gray-50/50">
             <AnnouncementNavbar
                 activeType={activeType}
                 onTypeChange={handleTypeChange}
@@ -80,7 +81,8 @@ const ModuleAnnouncementListPage = ({
                 initialSearch={initialSearch}
             />
 
-            <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10">
+            <main className="flex-1">
+                <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10">
                 {/* Section Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
                     <div>
@@ -181,8 +183,11 @@ const ModuleAnnouncementListPage = ({
                         )}
                     </>
                 )}
-            </div>
-        </>
+                </div>
+            </main>
+
+            <AnnouncementFooter />
+        </div>
     )
 }
 

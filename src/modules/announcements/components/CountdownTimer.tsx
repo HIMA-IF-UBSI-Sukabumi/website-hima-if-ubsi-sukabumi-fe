@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { FiClock } from 'react-icons/fi'
 import { formatTimestampWithTime } from '@/lib/utils'
 
 type CountdownTimerProps = {
@@ -69,39 +68,32 @@ const CountdownTimer = ({ opensAt, onCountdownEnd }: CountdownTimerProps) => {
     ]
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold mb-4">
-                <FiClock className="w-3.5 h-3.5" />
-                Pengumuman Belum Dibuka
-            </div>
-
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">
-                Hitung Mundur Pembukaan Hasil
+        <div className="text-center text-gray-300 py-2">
+            <h2 className="text-base sm:text-lg mb-5 text-gray-200 font-medium">
+                Pengumuman Akan Dibuka Dalam
             </h2>
-            <p className="text-sm text-gray-500 mb-6">
-                Hasil dapat dicek mulai{' '}
-                <span className="font-semibold text-gray-800">
-                    {formatTimestampWithTime(opensAt)} WIB
-                </span>
-            </p>
 
-            <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+            <div className="flex justify-center gap-3 sm:gap-5 mb-6 flex-wrap">
                 {blocks.map((block) => (
                     <div
                         key={block.label}
-                        className="bg-smoky rounded-xl py-3 sm:py-4 px-2 border border-gray-200/70"
+                        className="bg-black/60 backdrop-blur-md px-5 sm:px-7 py-4 sm:py-6 rounded-xl text-2xl sm:text-4xl font-extrabold text-white shadow-lg min-w-[74px] sm:min-w-[100px] border border-white/10"
                     >
-                        <div className="text-2xl sm:text-3xl font-black text-primary tabular-nums">
-                            {mounted ? block.value : '--'}
-                        </div>
-                        <div className="text-[11px] sm:text-xs font-semibold text-gray-500 mt-1 uppercase tracking-wider">
+                        <span className="tabular-nums">{mounted ? block.value : '--'}</span>
+                        <div className="text-xs sm:text-sm text-gray-400 mt-1 font-medium">
                             {block.label}
                         </div>
                     </div>
                 ))}
             </div>
 
-            <p className="text-xs text-gray-400 mt-6">
+            <p className="text-sm sm:text-base text-gray-300">
+                Dibuka pada:{' '}
+                <span className="font-semibold text-white">
+                    {formatTimestampWithTime(opensAt)} WIB
+                </span>
+            </p>
+            <p className="text-xs text-gray-400 mt-2">
                 Halaman ini akan otomatis membuka form pengecekan saat waktu tiba.
             </p>
         </div>

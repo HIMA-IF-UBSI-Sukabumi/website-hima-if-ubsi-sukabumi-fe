@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
-import { FiCheckCircle, FiInfo, FiXCircle } from 'react-icons/fi'
+import { FiArrowLeft } from 'react-icons/fi'
+import { formatTimestamp } from '@/lib/utils'
 import type {
     AnnouncementCheckResponse,
     AnnouncementResultType,
@@ -11,38 +12,38 @@ import type {
 type SnbpResultCardProps = {
     result: AnnouncementCheckResponse
     identifierLabel: string
+    publishedAt?: string | null
+    onReset: () => void
 }
 
-const RESULT_THEMES: Record<
-    AnnouncementResultType,
-    {
-        wrapper: string
-        headerBg: string
-        badge: string
-        iconColor: string
+const QUOTES = [
+    'Kesuksesan bukanlah akhir, melainkan awal dari perjalanan baru.',
+    'Ini bukan garis akhir, ini checkpoint.',
+    'Langkah kecil hari ini adalah awal dari mimpi besar esok hari.',
+    'Selamat atas pencapaianmu hari ini.',
+    'Level selesai. Saatnya naik ke stage berikutnya.',
+]
+
+const STATUS_BADGE_CLASSES: Record<AnnouncementResultType, string> = {
+    passed: 'bg-green-500/20 text-green-300',
+    failed: 'bg-red-500/20 text-red-300',
+    info: 'bg-sky-500/20 text-sky-300',
+}
+
+function pickQuote(seed: string) {
+    let sum = 0
+    for (let i = 0; i < seed.length; i++) {
+        sum += seed.charCodeAt(i)
     }
-> = {
-    passed: {
-        wrapper: 'border-emerald-200 bg-white',
-        headerBg: 'bg-emerald-600 text-white',
-        badge: 'bg-white/20 text-white',
-        iconColor: 'text-white',
-    },
-    failed: {
-        wrapper: 'border-red-200 bg-white',
-        headerBg: 'bg-red-600 text-white',
-        badge: 'bg-white/20 text-white',
-        iconColor: 'text-white',
-    },
-    info: {
-        wrapper: 'border-blue-200 bg-white',
-        headerBg: 'bg-primary text-white',
-        badge: 'bg-white/20 text-white',
-        iconColor: 'text-white',
-    },
+    return QUOTES[sum % QUOTES.length]
 }
 
-const SnbpResultCard = ({ result, identifierLabel }: SnbpResultCardProps) => {
+const SnbpResultCard = ({
+    result,
+    identifierLabel,
+    publishedAt,
+    onReset,
+}: SnbpResultCardProps) => {
     const isPassed = result.found && result.entry.result_type === 'passed'
 
     useEffect(() => {
@@ -59,97 +60,118 @@ const SnbpResultCard = ({ result, identifierLabel }: SnbpResultCardProps) => {
 
     if (!result.found) {
         return (
-            <div className="rounded-2xl border border-red-200 bg-white overflow-hidden animate-[fadeIn_0.3s_ease]">
-                <div className="bg-red-600 text-white px-6 py-4 flex items-center gap-3">
-                    <FiXCircle className="w-6 h-6 shrink-0" />
-                    <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
-                            Hasil Pengecekan
-                        </p>
-                        <h3 className="text-base sm:text-lg font-bold">{result.title}</h3>
-                    </div>
-                </div>
-                <div className="p-6">
-                    <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
-                        {result.message}
+            <div className="space-y-5 animate-[fadeIn_0.3s_ease]">
+                <div>
+                    <p className="text-red-300 font-bold text-xs sm:text-sm uppercase tracking-wider">
+                        Hasil Pengecekan
                     </p>
+                    <h2 className="text-2xl sm:text-3xl text-white font-bold mt-1">
+                        {result.title}
+                    </h2>
+                    {publishedAt && (
+                        <p className="text-gray-300 text-xs sm:text-sm mt-2">
+                            Diumumkan pada: {formatTimestamp(publishedAt)}
+                        </p>
+                    )}
+                </div>
+
+                <div className="bg-white rounded-lg w-full px-4 py-3 text-gray-900 text-sm leading-relaxed">
+                    {result.message}
+                </div>
+
+                <div>
+                    <button
+                        type="button"
+                        onClick={onReset}
+                        className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition cursor-pointer"
+                    >
+                        <FiArrowLeft className="w-4 h-4" />
+                        Cek {identifierLabel} Lain
+                    </button>
                 </div>
             </div>
         )
     }
 
     const { entry } = result
-    const theme = RESULT_THEMES[entry.result_type] ?? RESULT_THEMES.info
+    const badgeClass = STATUS_BADGE_CLASSES[entry.result_type] ?? STATUS_BADGE_CLASSES.info
     const metadataEntries = entry.metadata
         ? Object.entries(entry.metadata).filter(([, val]) => val !== null && val !== '')
         : []
-
-    const StatusIcon =
-        entry.result_type === 'passed'
-            ? FiCheckCircle
-            : entry.result_type === 'failed'
-              ? FiXCircle
-              : FiInfo
+    const quote = entry.result_type === 'passed' ? pickQuote(entry.identifier + entry.name) : null
 
     return (
-        <div className={`rounded-2xl border overflow-hidden animate-[fadeIn_0.3s_ease] ${theme.wrapper}`}>
-            {/* Result Banner */}
-            <div className={`px-6 py-5 flex flex-wrap items-center justify-between gap-3 ${theme.headerBg}`}>
-                <div className="flex items-center gap-3">
-                    <StatusIcon className={`w-7 h-7 shrink-0 ${theme.iconColor}`} />
-                    <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
-                            Hasil Seleksi
-                        </p>
-                        <h3 className="text-lg sm:text-xl font-extrabold leading-tight">
-                            {entry.name}
-                        </h3>
-                    </div>
-                </div>
+        <div className="space-y-5 animate-[fadeIn_0.3s_ease]">
+            {/* Main Identity & Status */}
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div>
+                    <p className="text-sky-300 font-bold text-sm sm:text-base">
+                        {identifierLabel} {entry.identifier}
+                    </p>
 
-                {entry.result_badge && (
-                    <span className={`text-xs font-extrabold px-3 py-1.5 rounded-lg uppercase tracking-wider ${theme.badge}`}>
-                        {entry.result_badge}
-                    </span>
-                )}
+                    <h2 className="text-2xl sm:text-4xl text-white font-bold mt-0.5">
+                        {entry.name}
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-3 mt-2.5">
+                        {entry.result_badge && (
+                            <span
+                                className={`px-3 py-1 rounded-full text-xs sm:text-sm font-semibold uppercase ${badgeClass}`}
+                            >
+                                {entry.result_badge}
+                            </span>
+                        )}
+                    </div>
+
+                    {publishedAt && (
+                        <p className="text-gray-300 text-xs sm:text-sm mt-3">
+                            Diumumkan pada: {formatTimestamp(publishedAt)}
+                        </p>
+                    )}
+                </div>
             </div>
 
-            {/* Body */}
-            <div className="p-6 space-y-5">
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pb-4 border-b border-gray-100 text-sm">
-                    <div>
-                        <span className="text-gray-400 text-xs block">{identifierLabel}</span>
-                        <span className="font-bold text-gray-900 tabular-nums">{entry.identifier}</span>
-                    </div>
-                    <div>
-                        <span className="text-gray-400 text-xs block">Nama Peserta</span>
-                        <span className="font-bold text-gray-900">{entry.name}</span>
-                    </div>
+            {/* Metadata Grid */}
+            {metadataEntries.length > 0 && (
+                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {metadataEntries.map(([key, value]) => (
+                        <div
+                            key={key}
+                            className="bg-white/10 border border-white/10 rounded-xl px-4 py-3"
+                        >
+                            <dt className="text-xs text-gray-300 font-medium">{key}</dt>
+                            <dd className="text-sm sm:text-base font-bold text-white mt-0.5">
+                                {String(value)}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+
+            {/* Quote (for passed) */}
+            {quote && (
+                <p className="text-gray-300 text-xs sm:text-sm italic max-w-xl border-l-2 border-sky-400 pl-3">
+                    &ldquo;{quote}&rdquo;
+                </p>
+            )}
+
+            {/* Information Box (white card like announcement-reveal.html) */}
+            {entry.message && (
+                <div className="bg-white rounded-lg w-full px-4 py-3 text-gray-900 text-sm leading-relaxed">
+                    {entry.message}
                 </div>
+            )}
 
-                {entry.message && (
-                    <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
-                        {entry.message}
-                    </p>
-                )}
-
-                {metadataEntries.length > 0 && (
-                    <div className="bg-gray-50 rounded-xl border border-gray-100 p-4">
-                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-                            Informasi Tambahan
-                        </p>
-                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {metadataEntries.map(([key, value]) => (
-                                <div key={key} className="bg-white rounded-lg px-3.5 py-2.5 border border-gray-100">
-                                    <dt className="text-xs text-gray-400 font-medium">{key}</dt>
-                                    <dd className="text-sm font-bold text-gray-900 mt-0.5">
-                                        {String(value)}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
-                )}
+            {/* Reset button */}
+            <div>
+                <button
+                    type="button"
+                    onClick={onReset}
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition cursor-pointer"
+                >
+                    <FiArrowLeft className="w-4 h-4" />
+                    Cek {identifierLabel} Lain
+                </button>
             </div>
         </div>
     )
