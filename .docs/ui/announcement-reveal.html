@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pengumuman Kelulusan - SmartLearning</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-dvh m-0 relative">
+
+<script>
+
+    const config = {
+        student: {
+            name: "Muhamad Hilal",
+            nis: "123456789",
+            kelas: "XII RPL 1"
+        },
+
+        status: "lulus",
+        // Pilihan: lulus, belum_lulus, ditangguhkan
+
+        showAt: "2026-12-20T08:00:00+07:00",
+
+        file: "/surat-kelulusan.pdf",
+        qr: "/qr-smea.png",
+        logo: "/logo_smea.png",
+        background: "/bg-smea.png",
+
+        message: "Informasi lebih lanjut dapat menghubungi pihak sekolah."
+    };
+
+    // ==========================================
+    // QUOTES
+    // ==========================================
+
+    const quotes = [
+        "Kesuksesan bukanlah akhir, melainkan awal dari perjalanan baru.",
+        "Ini bukan garis akhir, ini checkpoint.",
+        "Langkah kecil hari ini adalah awal dari mimpi besar esok hari.",
+        "Selamat atas pencapaianmu hari ini.",
+        "Level selesai. Saatnya naik ke stage berikutnya."
+    ];
+
+    const statusConfig = {
+        lulus: {
+            headerClass: "bg-gradient-to-r from-sky-800 via-sky-700 to-sky-500",
+            headerText: "Selamat! Anda dinyatakan lulus",
+            statusClass: "bg-green-500/20 text-green-300",
+            statusText: "Lulus",
+            downloadText: "Download Surat Kelulusan"
+        },
+
+        belum_lulus: {
+            headerClass: "bg-gradient-to-r from-red-800 via-red-700 to-red-500",
+            headerText: "Mohon Maaf, Anda dinyatakan belum lulus",
+            statusClass: "bg-red-500/20 text-red-300",
+            statusText: "Belum Lulus",
+            downloadText: "Lihat Keterangan"
+        },
+
+        ditangguhkan: {
+            headerClass: "bg-gradient-to-r from-red-800 via-red-700 to-red-500",
+            headerText: "Status kelulusan Anda ditangguhkan",
+            statusClass: "bg-red-500/20 text-red-300",
+            statusText: "Ditangguhkan",
+            downloadText: "Lihat Keterangan"
+        }
+    };
+
+    const isCountdown = config.showAt &&
+        new Date(config.showAt).getTime() > Date.now();
+
+    const status = statusConfig[config.status] || statusConfig.belum_lulus;
+
+    const formatDate = (date, options) => {
+        return new Intl.DateTimeFormat("id-ID", options).format(date);
+    };
+
+    const announcementDate = new Date(config.showAt);
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+</script>
+
+<!-- Background -->
+<div
+    class="fixed inset-0 -z-10 bg-cover bg-center grayscale blur-[3px]"
+    style="background-image: url('/bg-smea.png')"
+></div>
+
+<div class="fixed inset-0 -z-10 bg-black/40"></div>
+
+<!-- Main Content -->
+<div class="min-h-dvh flex items-start lg:items-center justify-center p-4 pt-10 lg:pt-4">
+
+    <div class="relative z-10 max-w-6xl w-full">
+
+        <!-- Header -->
+        <div
+            id="header"
+            class="flex flex-col sm:flex-row items-center sm:justify-between gap-3 px-4 sm:px-8 py-4 rounded-t-xl"
+        >
+            <h1 id="headerText" class="text-xl sm:text-3xl text-white font-bold uppercase text-center sm:text-left"></h1>
+
+            <img src="/logo_smea.png" id="logo" class="w-20 sm:w-28" alt="Logo Sekolah"/>
+        </div>
+
+        <!-- Content -->
+        <div class="bg-black/40 backdrop-blur-md px-4 sm:px-8 py-6 flex flex-col gap-5 rounded-b-xl shadow-xl">
+
+            <!-- Countdown -->
+            <div id="countdownSection" class="hidden text-center text-gray-300">
+
+                <h2 class="text-base sm:text-lg mb-4 text-gray-200">
+                    Pengumuman Akan Dibuka Dalam
+                </h2>
+
+                <div class="flex justify-center gap-3 sm:gap-5 mb-6 flex-wrap">
+
+                    <div class="bg-black/60 backdrop-blur-md px-4 sm:px-7 py-4 sm:py-6 rounded-xl text-2xl sm:text-4xl font-extrabold text-white shadow-lg">
+                        <span id="h">00</span>
+                        <div class="text-xs sm:text-sm text-gray-400 mt-1">Jam</div>
+                    </div>
+
+                    <div class="bg-black/60 backdrop-blur-md px-4 sm:px-7 py-4 sm:py-6 rounded-xl text-2xl sm:text-4xl font-extrabold text-white shadow-lg">
+                        <span id="m">00</span>
+                        <div class="text-xs sm:text-sm text-gray-400 mt-1">Menit</div>
+                    </div>
+
+                    <div class="bg-black/60 backdrop-blur-md px-4 sm:px-7 py-4 sm:py-6 rounded-xl text-2xl sm:text-4xl font-extrabold text-white shadow-lg">
+                        <span id="s">00</span>
+                        <div class="text-xs sm:text-sm text-gray-400 mt-1">Detik</div>
+                    </div>
+
+                </div>
+
+                <p id="announcementDateCountdown" class="text-sm sm:text-base text-gray-300"></p>
+            </div>
+
+            <!-- Result -->
+            <div id="resultSection" class="hidden">
+
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+
+                    <div>
+                        <p class="text-sky-300 font-bold text-sm sm:text-base">
+                            NIS/N <span id="nis"></span> - NOREG <span id="registration"></span>
+                        </p>
+
+                        <h3 id="studentName" class="text-2xl sm:text-4xl text-white font-bold"></h3>
+
+                        <div class="flex flex-wrap items-center gap-3 mt-2">
+
+                            <span id="className" class="text-xl sm:text-3xl text-white font-extralight"></span>
+
+                            <div
+                                id="statusBadge"
+                                class="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold uppercase"
+                            ></div>
+
+                        </div>
+
+                        <p class="text-gray-300 text-xs sm:text-sm mt-2">
+                            Diumumkan pada:
+                            <span id="announcementDate"></span>
+                        </p>
+
+                        <p class="text-xs text-gray-400 mt-1">
+                            Kode Verifikasi: <span id="verificationCode"></span>
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-2 rounded-lg self-center lg:self-auto shadow">
+                        <img id="qr" class="w-24 sm:w-28" alt="QR Code"/>
+                    </div>
+
+                </div>
+
+                <!-- Quote -->
+                <p
+                    id="quote"
+                    class="hidden text-gray-300 text-xs sm:text-sm italic mt-3 max-w-xl border-l-2 border-sky-400 pl-3"
+                ></p>
+
+                <!-- Download -->
+                <a
+                    id="downloadButton"
+                    href="#"
+                    target="_blank"
+                    class="hidden w-full sm:w-fit text-center mt-2 bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded transition"
+                ></a>
+
+                <!-- Information -->
+                <div id="messageBox" class="hidden bg-white rounded w-full px-4 py-2">
+                    <p id="message" class="text-black text-sm"></p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-4 text-center text-gray-400 text-xs px-4">
+            © <span id="year"></span> SMK Negeri 2 Sukabumi • All rights reserved
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+    const $ = (id) => document.getElementById(id);
+
+    // Header
+    $("logo").src = config.logo;
+
+    $("header").classList.add(
+        ...(isCountdown
+            ? [
+                "bg-gradient-to-r",
+                "from-yellow-800",
+                "via-yellow-600",
+                "to-yellow-500",
+                "shadow-lg",
+                "shadow-gray-500/20"
+            ]
+            : [
+                ...status.headerClass.split(" "),
+                "shadow-lg",
+                "shadow-sky-500/20"
+            ])
+    );
+
+    $("headerText").textContent = isCountdown
+        ? "Pengumuman Kelulusan"
+        : status.headerText;
+
+    $("year").textContent = new Date().getFullYear();
+
+    // ==========================================
+    // COUNTDOWN
+    // ==========================================
+
+    function startCountdown() {
+        $("countdownSection").classList.remove("hidden");
+
+        $("announcementDateCountdown").textContent =
+            formatDate(announcementDate, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        function updateCountdown() {
+            const diff = announcementDate.getTime() - Date.now();
+
+            if (diff <= 0) {
+                clearInterval(interval);
+                window.location.reload();
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            $("h").textContent = String(hours).padStart(2, "0");
+            $("m").textContent = String(minutes).padStart(2, "0");
+            $("s").textContent = String(seconds).padStart(2, "0");
+        }
+
+        updateCountdown();
+
+        const interval = setInterval(updateCountdown, 1000);
+    }
+
+    function showResult() {
+        $("resultSection").classList.remove("hidden");
+
+        $("nis").textContent = config.student.nis;
+        $("registration").textContent =
+            Math.floor(111111111 + Math.random() * 888888889);
+
+        $("studentName").textContent = config.student.name;
+        $("className").textContent = config.student.kelas;
+
+        $("statusBadge").textContent = status.statusText;
+        $("statusBadge").classList.add(...status.statusClass.split(" "));
+
+        $("announcementDate").textContent =
+            formatDate(announcementDate, {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+        $("verificationCode").textContent =
+            Array.from(
+                crypto.getRandomValues(new Uint8Array(5)),
+                b => b.toString(16).padStart(2, "0")
+            ).join("").toUpperCase();
+
+        $("qr").src = config.qr;
+
+        // Quote
+        if (config.status === "lulus") {
+            $("quote").textContent = quotes[
+                Math.floor(Math.random() * quotes.length)
+            ];
+
+            $("quote").classList.remove("hidden");
+        }
+
+        // Download / Information
+        if (config.file) {
+            $("downloadButton").href = config.file;
+            $("downloadButton").textContent = status.downloadText;
+            $("downloadButton").classList.remove("hidden");
+        } else {
+            $("message").textContent = config.message;
+            $("messageBox").classList.remove("hidden");
+        }
+    }
+
+    // ==========================================
+    // RUN
+    // ==========================================
+
+    if (isCountdown) {
+        startCountdown();
+    } else {
+        showResult();
+    }
+</script>
+
+</body>
+</html>

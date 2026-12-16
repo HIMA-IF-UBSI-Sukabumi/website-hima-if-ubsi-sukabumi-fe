@@ -17,6 +17,7 @@ export const menus: Menu[] = [
     { label: 'Tentang', href: '/about' },
     { label: 'Kegiatan', href: '/activity' },
     { label: 'Proyek', href: '/project' },
+    { label: 'Pengumuman', href: getSubdomainUrl('announcement') },
     { label: 'Berita', href: getSubdomainUrl('news') },
 ]
 
