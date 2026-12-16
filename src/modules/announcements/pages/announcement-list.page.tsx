@@ -50,6 +50,9 @@ const ModuleAnnouncementListPage = ({
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) =>
             lastPage.next_cursor ? String(lastPage.next_cursor) : undefined,
+        staleTime: 0,
+        refetchOnMount: 'always',
+        refetchOnWindowFocus: true,
     })
 
     const announcements = useMemo(

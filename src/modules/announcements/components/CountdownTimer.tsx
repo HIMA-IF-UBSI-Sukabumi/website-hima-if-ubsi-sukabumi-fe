@@ -42,6 +42,8 @@ const CountdownTimer = ({ opensAt, onCountdownEnd }: CountdownTimerProps) => {
     const endedRef = useRef(false)
 
     useEffect(() => {
+        endedRef.current = false
+
         const tick = () => {
             const next = calculateTimeLeft(targetMs)
             setTimeLeft(next)

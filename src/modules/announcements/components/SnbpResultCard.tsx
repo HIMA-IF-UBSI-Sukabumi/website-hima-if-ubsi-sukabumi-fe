@@ -16,6 +16,8 @@ type SnbpResultCardProps = {
     onReset: () => void
 }
 
+const CELEBRATION_COLORS = ['#2C2F91', '#4F46E5', '#F59E0B', '#10B981', '#EC4899']
+
 const QUOTES = [
     'Kesuksesan bukanlah akhir, melainkan awal dari perjalanan baru.',
     'Ini bukan garis akhir, ini checkpoint.',
@@ -53,9 +55,58 @@ const SnbpResultCard = ({
 
         confetti({
             particleCount: 70,
+            angle: 60,
             spread: 65,
-            origin: { y: 0.6 },
+            origin: { x: 0, y: 0.65 },
+            colors: CELEBRATION_COLORS,
         })
+        confetti({
+            particleCount: 70,
+            angle: 120,
+            spread: 65,
+            origin: { x: 1, y: 0.65 },
+            colors: CELEBRATION_COLORS,
+        })
+
+        const endAt = Date.now() + 3500
+        const fireworksTimer = setInterval(() => {
+            const timeLeft = endAt - Date.now()
+            if (timeLeft <= 0) {
+                clearInterval(fireworksTimer)
+                return
+            }
+
+            const particleCount = Math.max(20, Math.round(50 * (timeLeft / 2400)))
+            confetti({
+                particleCount,
+                startVelocity: 30,
+                spread: 360,
+                ticks: 60,
+                zIndex: 60,
+                colors: CELEBRATION_COLORS,
+                origin: {
+                    x: 0.15 + Math.random() * 0.3,
+                    y: Math.random() * 0.35 + 0.1,
+                },
+            })
+            confetti({
+                particleCount,
+                startVelocity: 30,
+                spread: 360,
+                ticks: 60,
+                zIndex: 60,
+                colors: CELEBRATION_COLORS,
+                origin: {
+                    x: 0.55 + Math.random() * 0.3,
+                    y: Math.random() * 0.35 + 0.1,
+                },
+            })
+        }, 320)
+
+        return () => {
+            clearInterval(fireworksTimer)
+            confetti.reset()
+        }
     }, [isPassed, result])
 
     if (!result.found) {

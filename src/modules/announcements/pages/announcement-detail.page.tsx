@@ -101,12 +101,17 @@ const ModuleAnnouncementDetailPage = ({
     const [copied, setCopied] = useState(false)
     const [nowMs] = useState(() => Date.now())
 
-    const { data, isLoading, isError, refetch } = useQuery({
+    const { data, isLoading, isError, refetch, dataUpdatedAt } = useQuery({
         queryKey: ['announcement-detail', slug],
         queryFn: async () => await announcementService.findBySlug(axios, slug),
         initialData: initialAnnouncement ? { announcement: initialAnnouncement } : undefined,
-        staleTime: 60 * 1000,
+        initialDataUpdatedAt: 0,
+        staleTime: 0,
+        refetchOnMount: 'always',
+        refetchOnWindowFocus: true,
     })
+
+    const effectiveNowMs = dataUpdatedAt || nowMs
 
     const announcement = data?.announcement
 
@@ -179,8 +184,8 @@ const ModuleAnnouncementDetailPage = ({
     if (announcement.type === 'snbp') {
         const opensAtMs = announcement.opens_at ? new Date(announcement.opens_at).getTime() : null
         const closesAtMs = announcement.closes_at ? new Date(announcement.closes_at).getTime() : null
-        const isBeforeOpen = !announcement.is_open && opensAtMs !== null && opensAtMs > nowMs
-        const isAfterClose = !announcement.is_open && closesAtMs !== null && closesAtMs <= nowMs
+        const isBeforeOpen = !announcement.is_open && opensAtMs !== null && opensAtMs > effectiveNowMs
+        const isAfterClose = !announcement.is_open && closesAtMs !== null && closesAtMs <= effectiveNowMs
         const isClosed = !announcement.is_open && !isBeforeOpen
 
         const identifierLabel = announcement.identifier_label || 'NIM / Nomor Peserta'

@@ -27,6 +27,7 @@ export function formatTimestamp(timestamp: string) {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
+            timeZone: 'Asia/Jakarta',
         });
     } catch {
         return timestamp;
@@ -42,11 +43,13 @@ export function formatTimestampWithTime(timestamp: string) {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
+            timeZone: 'Asia/Jakarta',
         });
         const timePart = date.toLocaleTimeString('id-ID', {
             hour: '2-digit',
             minute: '2-digit',
             hour12: false,
+            timeZone: 'Asia/Jakarta',
         });
         return `${datePart}, ${timePart.replace(/\./g, ':')}`;
     } catch {
@@ -64,6 +67,7 @@ export const formatDate = (dateStr: string) => {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
+            timeZone: 'Asia/Jakarta',
         });
     } catch {
         return dateStr;

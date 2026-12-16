@@ -22,7 +22,7 @@ async function fetchAnnouncement(slug: string): Promise<AnnouncementDetail | nul
         process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api'
     try {
         const res = await fetch(`${apiUrl}/announcements/${slug}`, {
-            next: { revalidate: 60 },
+            cache: 'no-store',
         })
         if (!res.ok) return null
         const json = await res.json()
