@@ -4,11 +4,10 @@ import CardBph from "@/modules/portal/components/CardBph";
 import { useQuery } from "@tanstack/react-query";
 import useAxios from "@/core/hooks/use-axios";
 import { bphService } from "@/modules/portal/services/api/bph.service";
-import { getStorageUrl } from "@/lib/utils";
+import { resolveImageUrl } from "@/lib/utils";
 
 const BphAbout = () => {
   const axios = useAxios();
-  const storageUrl = getStorageUrl();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["bph"],
@@ -21,7 +20,7 @@ const BphAbout = () => {
   }
 
   const bphList = data ?? [];
-  const resolveImage = (path: string) => (path ? `${storageUrl}/${path}` : "");
+  const resolveImage = (path?: string | null) => resolveImageUrl(path);
 
   return (
     <section className="relative overflow-hidden flex flex-col items-center pb-20">
