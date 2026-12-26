@@ -172,6 +172,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.8,
         },
         {
+            url: `${currentBaseUrl}/cabinets`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
             url: `${currentBaseUrl}/activity`,
             lastModified: new Date(),
             changeFrequency: 'weekly',
@@ -324,5 +330,45 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // ignore
     }
 
-    return [...portalStaticRoutes, ...departmentRoutes, ...projectRoutes, ...eventRoutes, ...talentRoutes]
+    // Fetch archived cabinets
+    const cabinetRoutes: MetadataRoute.Sitemap = []
+    try {
+        let cursor: string | null = null
+        let collected = 0
+        const MAX_CABINETS = 100
+
+        while (collected < MAX_CABINETS) {
+            const url = new URL(`${apiUrl}/kabinets`)
+            url.searchParams.set('is_active', 'false')
+            if (cursor) url.searchParams.set('cursor', cursor)
+
+            const res = await fetch(url.toString(), {
+                next: { revalidate: 60 * 60 },
+            })
+            if (!res.ok) break
+
+            const json = await res.json()
+            const items: Array<{ slug?: string | null; is_active?: boolean; updated_at?: string }> = json?.data ?? []
+            if (items.length === 0) break
+
+            for (const item of items) {
+                if (item.slug && !item.is_active) {
+                    cabinetRoutes.push({
+                        url: `${currentBaseUrl}/cabinets/${item.slug}`,
+                        lastModified: item.updated_at ? new Date(item.updated_at) : new Date(),
+                        changeFrequency: 'monthly',
+                        priority: 0.7,
+                    })
+                }
+            }
+
+            collected += items.length
+            cursor = json?.next_cursor ? String(json.next_cursor) : null
+            if (!cursor) break
+        }
+    } catch {
+        // ignore
+    }
+
+    return [...portalStaticRoutes, ...cabinetRoutes, ...departmentRoutes, ...projectRoutes, ...eventRoutes, ...talentRoutes]
 }

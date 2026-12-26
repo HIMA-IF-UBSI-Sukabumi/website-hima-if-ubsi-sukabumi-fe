@@ -15,6 +15,7 @@ type Menu = {
 export const menus: Menu[] = [
     { label: 'Beranda', href: '/' },
     { label: 'Tentang', href: '/about' },
+    { label: 'Kabinet', href: '/cabinets' },
     { label: 'Kegiatan', href: '/activity' },
     { label: 'Proyek', href: '/project' },
     { label: 'Pengumuman', href: getSubdomainUrl('announcement') },
@@ -27,7 +28,7 @@ const Navbar = () => {
     const [submenuOpen, setSubmenuOpen] = useState<string | null>(null)
 
     return (
-        <div className="fixed top-6 left-1/2 z-50 -translate-x-1/2 w-[95%] max-w-[880px]">
+        <div className="fixed top-6 left-1/2 z-50 -translate-x-1/2 w-[95%] max-w-[960px]">
             <nav
                 className="flex items-center justify-between rounded-full bg-white/90 px-6 py-3 shadow-lg shadow-black backdrop-blur-md">
 
@@ -97,7 +98,7 @@ const Navbar = () => {
                                 key={menu.href}
                                 href={menu.href}
                                 className={cn(
-                                    'rounded-full px-4 py-2 text-sm font-medium transition',
+                                    'rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition',
                                     isActive
                                         ? 'bg-smoky text-black font-bold'
                                         : 'hover:bg-gray-300'
