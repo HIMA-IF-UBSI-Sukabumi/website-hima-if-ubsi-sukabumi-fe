@@ -1,5 +1,11 @@
 import type { Metadata } from 'next'
 import { getAnnouncementUrl } from '@/lib/utils'
+import MaintenanceView from '@/core/components/maintenance/MaintenanceView'
+import {
+    getSiteSettings,
+    isMaintenanceActiveForScope,
+    mergeSiteSettings,
+} from '@/core/services/settings.service'
 
 export async function generateMetadata(): Promise<Metadata> {
     const siteUrl = getAnnouncementUrl()
@@ -61,10 +67,17 @@ export async function generateMetadata(): Promise<Metadata> {
     }
 }
 
-export default function AnnouncementsLayout({
+export default async function AnnouncementsLayout({
     children,
 }: Readonly<{
     children: React.ReactNode
 }>) {
+    const rawSettings = await getSiteSettings()
+    const settings = mergeSiteSettings(rawSettings)
+
+    if (isMaintenanceActiveForScope(settings.status.maintenance, 'announcement')) {
+        return <MaintenanceView settings={settings} scope="announcement" />
+    }
+
     return <>{children}</>
 }

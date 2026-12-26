@@ -7,10 +7,14 @@ import { Category, NEWS_CATEGORIES, newsService } from '@/modules/news/services/
 import useAxios from '@/core/hooks/use-axios'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
+import { useSiteSettings } from '@/core/components/SiteSettingsProvider'
+import { resolveSocialUrl } from '@/core/services/settings.service'
 
 const NewsFooter = () => {
     const axios = useAxios()
     const pathname = usePathname()
+    const { contact, socials } = useSiteSettings()
+    const instagramUrl = resolveSocialUrl('instagram', socials.instagram)
     const mainSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 
     // ── Fetch categories dari API ──
@@ -50,20 +54,26 @@ const NewsFooter = () => {
                             Universitas Bina Sarana Informatika PSDKU Sukabumi.
                         </p>
                         <div className="flex items-center gap-3 mt-5">
-                            <a
-                                href="https://www.instagram.com/himaif.ubsismi"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
-                            >
-                                <FaInstagram className="w-4 h-4" />
-                            </a>
-                            <a
-                                href="mailto:himaif.smi@bsi.ac.id"
-                                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
-                            >
-                                <HiOutlineEnvelope className="w-4 h-4" />
-                            </a>
+                            {instagramUrl && (
+                                <a
+                                    href={instagramUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Instagram HIMA-IF"
+                                    className="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
+                                >
+                                    <FaInstagram className="w-4 h-4" />
+                                </a>
+                            )}
+                            {contact.email && (
+                                <a
+                                    href={`mailto:${contact.email}`}
+                                    aria-label="Email HIMA-IF"
+                                    className="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
+                                >
+                                    <HiOutlineEnvelope className="w-4 h-4" />
+                                </a>
+                            )}
                         </div>
                     </div>
 
@@ -123,12 +133,14 @@ const NewsFooter = () => {
                                     Proyek
                                 </a>
                             </li>
-                            <li>
-                                <a href="mailto:himaif.smi@bsi.ac.id" className="text-sm text-white/75 hover:text-white transition font-medium flex items-center gap-2 group">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white/30 group-hover:bg-white transition shrink-0" />
-                                    Kirim Tulisan
-                                </a>
-                            </li>
+                            {contact.email && (
+                                <li>
+                                    <a href={`mailto:${contact.email}`} className="text-sm text-white/75 hover:text-white transition font-medium flex items-center gap-2 group">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-white/30 group-hover:bg-white transition shrink-0" />
+                                        Kirim Tulisan
+                                    </a>
+                                </li>
+                            )}
                         </ul>
                     </div>
                 </div>

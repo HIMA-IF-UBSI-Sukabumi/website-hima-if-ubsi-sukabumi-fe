@@ -9,6 +9,8 @@ import { FaInstagram } from 'react-icons/fa6'
 import { HiOutlineEnvelope } from 'react-icons/hi2'
 import type { AnnouncementType } from '@/modules/announcements/services/api/announcement.service'
 import { getNewsUrl } from '@/lib/utils'
+import { useSiteSettings } from '@/core/components/SiteSettingsProvider'
+import { resolveSocialUrl } from '@/core/services/settings.service'
 
 export type AnnouncementFilterType = 'all' | AnnouncementType
 
@@ -38,6 +40,8 @@ const AnnouncementNavbar = ({
     initialSearch = '',
 }: AnnouncementNavbarProps) => {
     const router = useRouter()
+    const { contact, socials } = useSiteSettings()
+    const instagramUrl = resolveSocialUrl('instagram', socials.instagram)
     const [mobileOpen, setMobileOpen] = useState(false)
     const [searchOpen, setSearchOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState(initialSearch)
@@ -183,22 +187,26 @@ const AnnouncementNavbar = ({
 
                     {/* Right Actions */}
                     <div className="flex items-center gap-2 shrink-0">
-                        <a
-                            href="https://www.instagram.com/himaif.ubsismi"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Instagram HIMA-IF"
-                            className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                        >
-                            <FaInstagram className="w-4 h-4" />
-                        </a>
-                        <a
-                            href="mailto:himaif.smi@bsi.ac.id"
-                            aria-label="Email HIMA-IF"
-                            className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                        >
-                            <HiOutlineEnvelope className="w-4 h-4" />
-                        </a>
+                        {instagramUrl && (
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram HIMA-IF"
+                                className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                            >
+                                <FaInstagram className="w-4 h-4" />
+                            </a>
+                        )}
+                        {contact.email && (
+                            <a
+                                href={`mailto:${contact.email}`}
+                                aria-label="Email HIMA-IF"
+                                className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                            >
+                                <HiOutlineEnvelope className="w-4 h-4" />
+                            </a>
+                        )}
 
                         {/* Mobile search toggle */}
                         <button

@@ -42,7 +42,7 @@ const NglMessageModal = ({
         try {
             return new URL(getNglUrl()).host;
         } catch {
-            return "ngl.himaifubsismi.or.id";
+            return "ngl";
         }
     })();
 

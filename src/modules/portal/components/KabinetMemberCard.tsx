@@ -39,15 +39,15 @@ const KabinetMemberCard = ({
     return (
         <article
             className={cn(
-                "group relative flex flex-col rounded-3xl overflow-hidden bg-white dark:bg-zinc-900 border transition-all duration-300",
+                "group relative flex flex-col rounded-3xl overflow-hidden bg-white border transition-all duration-300",
                 "hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10",
                 isHighlight
                     ? "border-primary/40 ring-1 ring-primary/15 shadow-md"
-                    : "border-gray-200/80 dark:border-zinc-800 shadow-sm"
+                    : "border-gray-200/80 shadow-sm"
             )}
         >
             {/* Portrait Image Area */}
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-gray-100">
                 {imageUrl ? (
                     <img
                         src={imageUrl}
@@ -56,8 +56,8 @@ const KabinetMemberCard = ({
                         loading="lazy"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-primary/15 via-secondary/10 to-gray-100 dark:from-indigo-950 dark:to-zinc-900">
-                        <span className="font-archivo text-4xl text-primary/40 dark:text-indigo-300/40">
+                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-primary/15 via-secondary/10 to-gray-100">
+                        <span className="font-archivo text-4xl text-primary/40">
                             {getInitials(name)}
                         </span>
                     </div>

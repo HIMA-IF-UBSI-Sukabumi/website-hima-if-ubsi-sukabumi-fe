@@ -1,3 +1,13 @@
+import { getNglUrl } from "@/lib/utils";
+
+function getDefaultNglDomain(): string {
+    try {
+        return new URL(getNglUrl()).host;
+    } catch {
+        return "ngl";
+    }
+}
+
 export interface RenderNglReplyOptions {
     message: string;
     reply?: string;
@@ -168,7 +178,7 @@ function drawFooterWatermark(
 export async function renderNglReplyCardBlob({
     message,
     reply,
-    domainLabel = "ngl.himaifubsismi.or.id",
+    domainLabel = getDefaultNglDomain(),
 }: RenderNglReplyOptions): Promise<Blob> {
     const canvas = document.createElement("canvas");
     canvas.width = STORY_WIDTH;
@@ -332,7 +342,7 @@ export async function renderNglShareLinkBlob({
     displayName,
     profilePictureUrl,
     isAdmin = false,
-    domainLabel = "ngl.himaifubsismi.or.id",
+    domainLabel = getDefaultNglDomain(),
 }: RenderNglShareLinkOptions): Promise<Blob> {
     const [logo, avatarImg] = await Promise.all([
         loadImage("/assets/logo-himaif.webp"),

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { HiBars3, HiXMark, HiMagnifyingGlass, HiChevronDown } from 'react-icons/hi2'
 import { FaInstagram } from 'react-icons/fa6'
@@ -9,6 +9,17 @@ import { HiOutlineEnvelope } from 'react-icons/hi2'
 import { useQuery } from '@tanstack/react-query'
 import useAxios from '@/core/hooks/use-axios'
 import { newsService, Category } from '@/modules/news/services/api/news.service'
+import { useSiteSettings } from '@/core/components/SiteSettingsProvider'
+import { resolveSocialUrl } from '@/core/services/settings.service'
+
+const emptySubscribe = () => () => {}
+const getClientDate = () =>
+    new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    })
 
 type NewsNavbarProps = {
     onSearch?: (query: string) => void
@@ -25,13 +36,15 @@ const TICKER_MESSAGES = [
 const NewsNavbar = ({ onSearch, onCategoryChange, activeCategory }: NewsNavbarProps) => {
     const axios = useAxios()
     const pathname = usePathname()
+    const { contact, socials } = useSiteSettings()
+    const instagramUrl = resolveSocialUrl('instagram', socials.instagram)
     const [mobileOpen, setMobileOpen] = useState(false)
     const [searchOpen, setSearchOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
     const [tickerIndex, setTickerIndex] = useState(0)
     const [scrolled, setScrolled] = useState(false)
     const [mobileCatOpen, setMobileCatOpen] = useState(false)
-    const [dateStr, setDateStr] = useState('')
+    const dateStr = useSyncExternalStore(emptySubscribe, getClientDate, () => '')
     const searchRef = useRef<HTMLInputElement>(null)
 
     // ── Fetch categories dari API ──
@@ -47,17 +60,6 @@ const NewsNavbar = ({ onSearch, onCategoryChange, activeCategory }: NewsNavbarPr
         ? pathname.replace('/category/', '').split('/')[0]
         : null
     const effectiveActiveCategory = activeCategory ?? pathCategorySlug
-
-    useEffect(() => {
-        setDateStr(
-            new Date().toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-            })
-        )
-    }, [])
 
     // Breaking news ticker
     useEffect(() => {
@@ -174,20 +176,26 @@ const NewsNavbar = ({ onSearch, onCategoryChange, activeCategory }: NewsNavbarPr
 
                     {/* Right Actions */}
                     <div className="flex items-center gap-2 shrink-0">
-                        <a
-                            href="https://www.instagram.com/himaif.ubsismi"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                        >
-                            <FaInstagram className="w-4 h-4" />
-                        </a>
-                        <a
-                            href="mailto:himaif.smi@bsi.ac.id"
-                            className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                        >
-                            <HiOutlineEnvelope className="w-4 h-4" />
-                        </a>
+                        {instagramUrl && (
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram HIMA-IF"
+                                className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                            >
+                                <FaInstagram className="w-4 h-4" />
+                            </a>
+                        )}
+                        {contact.email && (
+                            <a
+                                href={`mailto:${contact.email}`}
+                                aria-label="Email HIMA-IF"
+                                className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                            >
+                                <HiOutlineEnvelope className="w-4 h-4" />
+                            </a>
+                        )}
 
                         {/* Mobile search toggle */}
                         <button
@@ -341,23 +349,27 @@ const NewsNavbar = ({ onSearch, onCategoryChange, activeCategory }: NewsNavbarPr
                         </div>
             
                         <div className="flex flex-wrap gap-3 px-4 mt-3">
-                            <a
-                                href="https://www.instagram.com/himaif.ubsismi"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition"
-                            >
-                                <FaInstagram className="w-4 h-4" />
-                                Instagram
-                            </a>
+                            {instagramUrl && (
+                                <a
+                                    href={instagramUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition"
+                                >
+                                    <FaInstagram className="w-4 h-4" />
+                                    Instagram
+                                </a>
+                            )}
             
-                            <a
-                                href="mailto:himaif.smi@bsi.ac.id"
-                                className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition"
-                            >
-                                <HiOutlineEnvelope className="w-4 h-4" />
-                                Email
-                            </a>
+                            {contact.email && (
+                                <a
+                                    href={`mailto:${contact.email}`}
+                                    className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition"
+                                >
+                                    <HiOutlineEnvelope className="w-4 h-4" />
+                                    Email
+                                </a>
+                            )}
                         </div>
                     </div>
                 </div>

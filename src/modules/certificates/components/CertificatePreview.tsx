@@ -43,7 +43,7 @@ export const CertificatePreview = ({ data }: CertificatePreviewProps) => {
     return (
         <div
             ref={containerRef}
-            className={`relative bg-slate-900/90 dark:bg-slate-950/95 rounded-2xl border border-slate-800 flex flex-col overflow-hidden shadow-2xl transition-all ${
+            className={`relative bg-slate-900/90 rounded-2xl border border-slate-800 flex flex-col overflow-hidden shadow-2xl transition-all ${
                 isFullscreen
                     ? 'fixed inset-0 z-50 rounded-none border-none'
                     : 'w-full min-h-[360px] sm:min-h-[440px] lg:min-h-[460px] xl:min-h-[540px]'

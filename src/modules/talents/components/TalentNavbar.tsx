@@ -6,6 +6,8 @@ import { FaInstagram } from "react-icons/fa6";
 import { HiOutlineEnvelope } from "react-icons/hi2";
 import { FiArrowLeft, FiCheck, FiShare2 } from "react-icons/fi";
 import { useSharePage } from "@/modules/talents/hooks/use-share-page";
+import { useSiteSettings } from "@/core/components/SiteSettingsProvider";
+import { resolveSocialUrl } from "@/core/services/settings.service";
 
 const emptySubscribe = () => () => {};
 const getClientDate = () =>
@@ -17,6 +19,8 @@ const getClientDate = () =>
     });
 
 const TalentNavbar = () => {
+    const { contact, socials } = useSiteSettings();
+    const instagramUrl = resolveSocialUrl("instagram", socials.instagram);
     const [scrolled, setScrolled] = useState(false);
     const { share, copied } = useSharePage();
     const dateStr = useSyncExternalStore(emptySubscribe, getClientDate, () => "");
@@ -85,22 +89,26 @@ const TalentNavbar = () => {
                     </Link>
 
                     <nav aria-label="Navigasi profil" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <a
-                            href="https://www.instagram.com/himaif.ubsismi"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Instagram HIMA-IF"
-                            className="hidden md:flex w-10 h-10 items-center justify-center rounded-xl hover:bg-gray-100 transition text-gray-600 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                            <FaInstagram className="w-4 h-4" aria-hidden="true" />
-                        </a>
-                        <a
-                            href="mailto:himaif.ubsismi@gmail.com"
-                            aria-label="Email HIMA-IF"
-                            className="hidden md:flex w-10 h-10 items-center justify-center rounded-xl hover:bg-gray-100 transition text-gray-600 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                            <HiOutlineEnvelope className="w-4 h-4" aria-hidden="true" />
-                        </a>
+                        {instagramUrl && (
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram HIMA-IF"
+                                className="hidden md:flex w-10 h-10 items-center justify-center rounded-xl hover:bg-gray-100 transition text-gray-600 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                            >
+                                <FaInstagram className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                        )}
+                        {contact.email && (
+                            <a
+                                href={`mailto:${contact.email}`}
+                                aria-label="Email HIMA-IF"
+                                className="hidden md:flex w-10 h-10 items-center justify-center rounded-xl hover:bg-gray-100 transition text-gray-600 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                            >
+                                <HiOutlineEnvelope className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                        )}
 
                         <button
                             type="button"
