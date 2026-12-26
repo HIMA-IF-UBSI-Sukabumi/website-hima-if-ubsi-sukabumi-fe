@@ -35,7 +35,7 @@ const NglShareLinkModal = ({
         try {
             return new URL(shareUrl || getNglUrl()).host;
         } catch {
-            return "ngl.himaifubsismi.or.id";
+            return "ngl";
         }
     })();
 

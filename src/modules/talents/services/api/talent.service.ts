@@ -22,11 +22,13 @@ export interface TalentProfile {
 
 export interface TalentOrganizationItem {
     kabinet: string | null;
-    year: string | null;
+    kabinet_slug?: string | null;
+    year: number | string | null;
     is_active: boolean;
     departemen: string | null;
     jabatan: string | null;
     is_leader: boolean;
+    photo?: string | null;
 }
 
 export interface TalentProjectItem {

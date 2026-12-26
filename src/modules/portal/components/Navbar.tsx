@@ -4,30 +4,39 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { HiBars3, HiXMark, HiArrowDown } from "react-icons/hi2"
 import { useState } from "react"
-import { cn, getSubdomainUrl } from "@/lib/utils";
+import { cn, getSubdomainUrl, resolveImageUrl } from "@/lib/utils";
+import { useSiteSettings } from "@/core/components/SiteSettingsProvider";
 
 type Menu = {
     label: string
-    href: string,
+    href: string
+    featureKey?: 'news' | 'announcements'
     submenu?: Menu[]
 }
 
 export const menus: Menu[] = [
     { label: 'Beranda', href: '/' },
     { label: 'Tentang', href: '/about' },
+    { label: 'Kabinet', href: '/cabinets' },
     { label: 'Kegiatan', href: '/activity' },
     { label: 'Proyek', href: '/project' },
-    { label: 'Pengumuman', href: getSubdomainUrl('announcement') },
-    { label: 'Berita', href: getSubdomainUrl('news') },
+    { label: 'Pengumuman', href: getSubdomainUrl('announcement'), featureKey: 'announcements' },
+    { label: 'Berita', href: getSubdomainUrl('news'), featureKey: 'news' },
 ]
 
 const Navbar = () => {
     const pathname = usePathname()
+    const { branding, features } = useSiteSettings()
     const [open, setOpen] = useState(false)
     const [submenuOpen, setSubmenuOpen] = useState<string | null>(null)
 
+    const logoUrl = resolveImageUrl(branding.logo_url) || "/assets/logo-himaif.webp"
+    const visibleMenus = menus.filter(
+        (menu) => !menu.featureKey || features[menu.featureKey] !== false
+    )
+
     return (
-        <div className="fixed top-6 left-1/2 z-50 -translate-x-1/2 w-[95%] max-w-[880px]">
+        <div className="fixed top-6 left-1/2 z-50 -translate-x-1/2 w-[95%] max-w-[960px]">
             <nav
                 className="flex items-center justify-between rounded-full bg-white/90 px-6 py-3 shadow-lg shadow-black backdrop-blur-md">
 
@@ -35,15 +44,15 @@ const Navbar = () => {
                     href={'/'}
                     className="flex items-center gap-3"
                 >
-                    <img src="/assets/logo-himaif.webp" className={'w-16 h-16 pointer-events-none'} alt="Logo HIMA-IF" />
+                    <img src={logoUrl} className={'w-16 h-16 pointer-events-none object-contain'} alt={`Logo ${branding.site_name}`} />
                     <div className="leading-tight block">
-                        <h1 className="text-xl font-black text-black">HIMA-IF</h1>
-                        <p className="text-sm text-black">UBSI PSDKU Sukabumi</p>
+                        <h1 className="text-xl font-black text-black">{branding.site_name}</h1>
+                        <p className="text-sm text-black">{branding.site_short_institution}</p>
                     </div>
                 </Link>
 
                 <div className="hidden md:flex items-center gap-2">
-                    {menus.map(menu => {
+                    {visibleMenus.map(menu => {
                         const isActive =
                             menu.href === '/'
                                 ? pathname === '/'
@@ -97,7 +106,7 @@ const Navbar = () => {
                                 key={menu.href}
                                 href={menu.href}
                                 className={cn(
-                                    'rounded-full px-4 py-2 text-sm font-medium transition',
+                                    'rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition',
                                     isActive
                                         ? 'bg-smoky text-black font-bold'
                                         : 'hover:bg-gray-300'
@@ -120,7 +129,7 @@ const Navbar = () => {
             {open && (
                 <div className="mt-3 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur-md md:hidden">
                     <div className="flex flex-col gap-2">
-                        {menus.map(menu => {
+                        {visibleMenus.map(menu => {
                             const isActive =
                                 menu.href === '/'
                                     ? pathname === '/'

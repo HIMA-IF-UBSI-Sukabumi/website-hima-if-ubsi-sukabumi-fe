@@ -11,14 +11,34 @@ type CardBphProps = {
   socialMedia?: SocialMediaLinks | null;
 };
 
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 const CardBph = ({ imageUrl, title, name, profileHref, socialMedia }: CardBphProps) => {
   return (
-    <div className="relative w-85 h-100 rounded-3xl overflow-hidden shadow-md group border border-primary">
-      <img
-        src={imageUrl || "https://placehold.co/1080x1080.png"}
-        alt={`Foto ${name}`}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-      />
+    <div className="relative w-85 h-100 rounded-3xl overflow-hidden shadow-md group border border-primary bg-gray-100">
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={`Foto ${name}`}
+          className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-primary/15 via-secondary/10 to-gray-100 pb-20"
+        >
+          <span className="font-archivo text-6xl text-primary/45 select-none">
+            {getInitials(name)}
+          </span>
+        </div>
+      )}
 
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#0F172A]/90 via-[#0F172A]/50 to-transparent pointer-events-none"></div>
 

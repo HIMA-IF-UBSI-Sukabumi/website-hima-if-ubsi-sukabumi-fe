@@ -1,13 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import {
     FiCheckCircle,
     FiXCircle,
     FiShare2,
     FiCheck,
-    FiShield,
     FiArrowLeft,
     FiCopy,
     FiFileText,
@@ -15,7 +14,17 @@ import {
 } from 'react-icons/fi'
 import { HiBars3, HiXMark } from 'react-icons/hi2'
 import { FaInstagram } from 'react-icons/fa6'
-import { HiOutlineEnvelope } from 'react-icons/hi2'
+import { useSiteSettings } from '@/core/components/SiteSettingsProvider'
+import { resolveSocialUrl } from '@/core/services/settings.service'
+
+const emptySubscribe = () => () => {}
+const getClientDate = () =>
+    new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    })
 
 interface CertificateNavbarProps {
     certificateNumber?: string
@@ -34,20 +43,11 @@ export const CertificateNavbar = ({
     verificationUrl,
     downloadUrls,
 }: CertificateNavbarProps) => {
+    const { socials } = useSiteSettings()
+    const instagramUrl = resolveSocialUrl('instagram', socials.instagram)
     const [copied, setCopied] = useState(false)
-    const [dateStr, setDateStr] = useState('')
+    const dateStr = useSyncExternalStore(emptySubscribe, getClientDate, () => '')
     const [mobileOpen, setMobileOpen] = useState(false)
-
-    useEffect(() => {
-        setDateStr(
-            new Date().toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-            })
-        )
-    }, [])
 
     const handleShare = () => {
         const url = verificationUrl || (typeof window !== 'undefined' ? window.location.href : '')
@@ -148,15 +148,18 @@ export const CertificateNavbar = ({
                             )}
                         </button>
 
-                        <a
-                            href="https://www.instagram.com/himaif.ubsismi"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                            title="Instagram HIMA-IF"
-                        >
-                            <FaInstagram className="w-4 h-4" />
-                        </a>
+                        {instagramUrl && (
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram HIMA-IF"
+                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                                title="Instagram HIMA-IF"
+                            >
+                                <FaInstagram className="w-4 h-4" />
+                            </a>
+                        )}
                     </div>
 
                     {/* Mobile Hamburger Toggle (md:hidden) */}

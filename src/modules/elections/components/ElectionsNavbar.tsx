@@ -8,6 +8,8 @@ import { getConsoleUrl, getSsoLoginUrl, resolveImageUrl } from "@/lib/utils";
 import { FaInstagram } from "react-icons/fa6";
 import { HiOutlineArrowTopRightOnSquare, HiOutlineEnvelope } from "react-icons/hi2";
 import { FiLogIn, FiLogOut, FiUser } from "react-icons/fi";
+import { useSiteSettings } from "@/core/components/SiteSettingsProvider";
+import { resolveSocialUrl } from "@/core/services/settings.service";
 
 const TICKER_MESSAGES = [
     "Selamat datang di SuaraMu – Platform E-Voting resmi HIMA-IF UBSI PSDKU Sukabumi",
@@ -25,6 +27,8 @@ const getClientDate = () =>
     });
 
 const ElectionsNavbar = () => {
+    const { contact, socials } = useSiteSettings();
+    const instagramUrl = resolveSocialUrl("instagram", socials.instagram);
     const user = useAuthStore((s) => s.user);
     const audience = useAuthStore((s) => s.audience);
     const { isLoggedIn } = useIsAuthenticated();
@@ -107,22 +111,26 @@ const ElectionsNavbar = () => {
 
                     {/* Right Actions */}
                     <div className="flex items-center gap-2 shrink-0">
-                        <a
-                            href="https://www.instagram.com/himaif.ubsismi"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Instagram HIMA-IF"
-                            className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                        >
-                            <FaInstagram className="w-4 h-4" />
-                        </a>
-                        <a
-                            href="mailto:himaif.ubsismi@gmail.com"
-                            aria-label="Email HIMA-IF"
-                            className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
-                        >
-                            <HiOutlineEnvelope className="w-4 h-4" />
-                        </a>
+                        {instagramUrl && (
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram HIMA-IF"
+                                className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                            >
+                                <FaInstagram className="w-4 h-4" />
+                            </a>
+                        )}
+                        {contact.email && (
+                            <a
+                                href={`mailto:${contact.email}`}
+                                aria-label="Email HIMA-IF"
+                                className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full hover:bg-smoky transition text-gray-500 hover:text-primary"
+                            >
+                                <HiOutlineEnvelope className="w-4 h-4" />
+                            </a>
+                        )}
 
                         {isLoggedIn && user ? (
                             <div className="flex items-center gap-2 ml-1">

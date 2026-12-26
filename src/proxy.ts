@@ -42,7 +42,7 @@ export function proxy(request: NextRequest) {
     /**
      * Parse current hostname
      */
-    const { hostname, subdomain, isLocal } = parseHost(
+    const { subdomain, isLocal } = parseHost(
         host,
         siteDomain,
     )

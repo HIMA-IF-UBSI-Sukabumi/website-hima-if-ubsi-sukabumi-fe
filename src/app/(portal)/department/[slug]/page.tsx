@@ -7,10 +7,6 @@ export async function generateMetadata({params}: { params: Promise<{ slug: strin
     const { slug } = await params;
     const department = DEPARTMENT_DATA.find(d => d.slug === slug);
 
-    const title = department 
-        ? `Departemen ${department.title} – HIMA-IF UBSI PSDKU Sukabumi`
-        : "Departemen - HIMA-IF UBSI PSDKU Sukabumi";
-
     const description = department
         ? department.description.slice(0, 160) + "..."
         : "Website Resmi Himpunan Mahasiswa Informatika Universitas Bina Sarana Informatika PSDKU Sukabumi";

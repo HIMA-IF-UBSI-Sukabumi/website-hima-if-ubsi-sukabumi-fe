@@ -1,5 +1,11 @@
 import type {Metadata} from 'next'
 import NewsFooter from '@/modules/news/components/NewsFooter'
+import MaintenanceView from '@/core/components/maintenance/MaintenanceView'
+import {
+    getSiteSettings,
+    isMaintenanceActiveForScope,
+    mergeSiteSettings,
+} from '@/core/services/settings.service'
 
 import { getNewsUrl } from '@/lib/utils'
 
@@ -100,11 +106,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 
-export default function NewsHubLayout({
+export default async function NewsHubLayout({
     children,
 }: Readonly<{
     children: React.ReactNode
 }>) {
+    const rawSettings = await getSiteSettings()
+    const settings = mergeSiteSettings(rawSettings)
+
+    if (isMaintenanceActiveForScope(settings.status.maintenance, 'news')) {
+        return <MaintenanceView settings={settings} scope="news" />
+    }
+
     return (
         <div className="flex min-h-screen flex-col bg-gray-50/50">
             <main className="flex-1">

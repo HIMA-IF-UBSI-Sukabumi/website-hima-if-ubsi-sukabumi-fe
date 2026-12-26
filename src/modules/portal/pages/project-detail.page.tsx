@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -46,13 +46,11 @@ const ModulePortalProjectDetailPage = ({ slug }: ProjectDetailPageProps) => {
     const axios = useAxios();
     const [copied, setCopied] = useState(false);
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-    const [currentUrl, setCurrentUrl] = useState("");
-
-    useEffect(() => {
-        if (typeof window !== "undefined") {
-            setCurrentUrl(window.location.href);
-        }
-    }, []);
+    const currentUrl = useSyncExternalStore(
+        () => () => {},
+        () => window.location.href,
+        () => ""
+    );
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["portal-project-detail", slug],

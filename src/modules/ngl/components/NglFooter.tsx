@@ -4,8 +4,12 @@ import Link from "next/link";
 import { FaInstagram } from "react-icons/fa6";
 import { HiOutlineEnvelope } from "react-icons/hi2";
 import { getNewsUrl, getSuaramuUrl } from "@/lib/utils";
+import { useSiteSettings } from "@/core/components/SiteSettingsProvider";
+import { resolveSocialUrl } from "@/core/services/settings.service";
 
 const NglFooter = () => {
+    const { contact, socials } = useSiteSettings();
+    const instagramUrl = resolveSocialUrl("instagram", socials.instagram);
     const mainSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
     return (
@@ -75,22 +79,26 @@ const NglFooter = () => {
                             Kontak & Sosial Media
                         </h3>
                         <div className="flex items-center gap-3">
-                            <a
-                                href="https://www.instagram.com/himaif.ubsismi"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Instagram HIMA-IF"
-                                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
-                            >
-                                <FaInstagram className="w-4 h-4" />
-                            </a>
-                            <a
-                                href="mailto:himaif.ubsismi@gmail.com"
-                                aria-label="Email HIMA-IF"
-                                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
-                            >
-                                <HiOutlineEnvelope className="w-4 h-4" />
-                            </a>
+                            {instagramUrl && (
+                                <a
+                                    href={instagramUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Instagram HIMA-IF"
+                                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                                >
+                                    <FaInstagram className="w-4 h-4" />
+                                </a>
+                            )}
+                            {contact.email && (
+                                <a
+                                    href={`mailto:${contact.email}`}
+                                    aria-label="Email HIMA-IF"
+                                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                                >
+                                    <HiOutlineEnvelope className="w-4 h-4" />
+                                </a>
+                            )}
                         </div>
                     </div>
                 </div>

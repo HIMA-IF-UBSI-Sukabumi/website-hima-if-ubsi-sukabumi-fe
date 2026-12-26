@@ -1,15 +1,21 @@
 # AGENTS.md
 
-Guidelines for AI coding agents working on **website-hima-if-ubsi-sukabumi-fe** (Official Website of HIMA-IF UBSI PSDKU Sukabumi).
+Guidelines and rules for AI coding agents working on **website-hima-if-ubsi-sukabumi-fe** (Official Website of HIMA-IF UBSI PSDKU Sukabumi).
+
+For deeper technical references, read:
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Modular architecture, routing, subdomain proxy, data fetching, and SSO auth flow.
+- [INFRASTRUCTURE.md](./INFRASTRUCTURE.md) — Docker build, environment variables, DNS/reverse-proxy requirements, and deployment workflow.
+- `.docs/` — Backend API contracts and feature specifications (check before building or modifying API integrations).
+- `.agents/skills/` — Installed coding & UI/UX skills.
 
 ---
 
 ## 1. Tech Stack
 
-- **Framework**: Next.js 16 (App Router, `reactCompiler: true`, `output: "standalone"`)
+- **Framework**: Next.js 16 (App Router, `reactCompiler: true`, `output: "standalone"`, `htmlLimitedBots: /.*/`)
 - **Language**: TypeScript (`strict: true`, path alias `@/*` → `./src/*`)
-- **UI & Styling**: React 19, Tailwind CSS v4 (`@tailwindcss/postcss`, `@tailwindcss/typography`), `clsx` + `tailwind-merge` (`cn()`), `react-icons`, `nextjs-toploader`, `gsap` / `@gsap/react`
-- **Data Fetching & State**: `@tanstack/react-query`, `axios`, `zustand`, `react-hook-form`, `zod`
+- **UI & Styling**: React 19, Tailwind CSS v4 (`@tailwindcss/postcss`, `@tailwindcss/typography`), `clsx` + `tailwind-merge` (`cn()`), `react-icons`, `nextjs-toploader`, `gsap` / `@gsap/react`, `canvas-confetti`
+- **Data Fetching & State**: `@tanstack/react-query`, `axios`, `zustand` (persisted auth store), `react-hook-form`, `zod` (v4)
 - **Linting**: ESLint 9 (`eslint-config-next/core-web-vitals`, `eslint-config-next/typescript`)
 
 ---
@@ -17,84 +23,98 @@ Guidelines for AI coding agents working on **website-hima-if-ubsi-sukabumi-fe** 
 ## 2. Project Structure
 
 ```text
-├── .docs/                      # Backend/API integration docs (e.g., Elections, NGL, SSO)
-├── .agents/skills/             # Installed agent skills (React, Next.js, UI/UX guidelines)
+├── .docs/                      # Backend API specs & UI references (announcements, elections/ngl/sso, kabinet, projects, talents)
+├── .agents/skills/             # Installed agent skills
 ├── ops/                        # Deployment config (Dockerfile)
 ├── public/assets/              # Static assets & logos (.webp)
+├── ARCHITECTURE.md             # System & frontend architecture reference
+├── INFRASTRUCTURE.md           # Build, Docker, env vars, and deployment reference
 └── src/
     ├── app/                    # Next.js App Router (thin route & metadata layer)
-    │   ├── (portal)/           # Main portal routes (/, /about, /activity, /department, /project)
-    │   ├── (news)/news-hub/    # News routes (mapped to `news.` subdomain)
-    │   ├── (certificate)/      # Certificate preview & verification (/certificates/[code])
-    │   ├── (forms)/f/          # Shortlink form routes (/f/[shortlink])
-    │   ├── globals.css         # Tailwind v4 theme tokens & dark mode variant
-    │   ├── layout.tsx          # Root layout, theme init script, Providers, NextTopLoader
+    │   ├── (portal)/           # Main portal (/, /about, /activity, /department, /project)
+    │   ├── (news)/news-hub/    # News (`news.` subdomain)
+    │   ├── (announcements)/announcements/  # Announcements (`announcement.` subdomain)
+    │   ├── (elections)/elections/          # Elections / E-Voting (`suaramu.` subdomain)
+    │   ├── (ngl)/ngl/          # Anonymous Q&A / NGL (`ngl.` subdomain)
+    │   ├── (talents)/p/        # Public talent profiles (/p/[identifier])
+    │   ├── (certificate)/certificates/     # Certificate preview & verification (/certificates/[code])
+    │   ├── (forms)/f/          # Shortlink form redirects (/f/[shortlink])
+    │   ├── globals.css         # Tailwind v4 @theme tokens & dark mode variant
+    │   ├── layout.tsx          # Root layout, FOUC-free theme script, Providers, NextTopLoader
+    │   ├── template.tsx        # Minimal server template (do NOT add 'use client')
     │   ├── not-found.tsx
-    │   ├── robots.ts
-    │   └── sitemap.ts
-    ├── modules/                # Feature modules (portal, news, certificates, etc.)
+    │   ├── robots.ts           # Host/subdomain-aware robots.txt
+    │   └── sitemap.ts          # Host/subdomain-aware sitemap.xml
+    ├── modules/                # Feature modules (announcements, certificates, elections, news, ngl, portal, talents)
     │   └── <module>/
     │       ├── components/     # Module-specific UI components (PascalCase.tsx)
+    │       ├── hooks/          # Optional module-specific hooks (use-*.ts)
     │       ├── pages/          # Page components (*.page.tsx) & sections (pages/section/<page>/*.tsx)
-    │       └── services/api/   # Axios service functions & TypeScript interfaces (*.service.ts)
-    ├── core/                   # Shared app infrastructure
+    │       ├── services/api/   # Axios services & TypeScript interfaces (*.service.ts)
+    │       └── utils/          # Optional module-specific utilities
+    ├── core/                   # Shared cross-module infrastructure
     │   ├── components/         # Shared UI primitives (e.g., modal/base.modal.tsx)
-    │   ├── hooks/              # Shared hooks (use-axios.ts, use-debounce.ts, use-modal.ts)
-    │   └── services/           # Base request builders & pagination types (base.service.ts)
-    ├── components/             # App-level components (providers.tsx, theme-toggle.tsx)
-    ├── constants/              # Static domain data (bph.ts, department.ts)
+    │   ├── hooks/              # use-axios.ts, use-auth-axios.ts, use-sso-logout.ts, use-debounce.ts, use-lock-body-scroll.ts, use-modal.ts
+    │   ├── services/           # base.service.ts (request builders & pagination), auth.service.ts (SSO)
+    │   ├── stores/             # Zustand stores (use-auth-store.ts)
+    │   └── types/              # Shared domain types (social-media.ts)
+    ├── components/             # App-level components (providers.tsx, theme-toggle.tsx, social-media-icons.tsx)
+    ├── constants/              # Static fallback/domain data (bph.ts, department.ts)
     ├── lib/                    # Utilities (utils.ts, queryClient.ts, subdomain.ts)
-    └── proxy.ts                # Subdomain routing & rewrite/redirect proxy
+    └── proxy.ts                # Multi-subdomain rewrite & redirect proxy
 ```
 
 ---
 
-## 3. Architecture & Coding Conventions
+## 3. Hard Rules & Conventions
 
 ### App Router vs. Modules
-- Keep `src/app/**/page.tsx` **thin**: only export `metadata` / `generateMetadata` and render a `Module*Page` component from `src/modules/<module>/pages/`.
-- Place all feature logic, page sections, components, and API services inside `src/modules/<module>/`.
-- Use `src/core/` only for truly cross-module primitives, hooks, and service helpers.
+- Keep `src/app/**/page.tsx` **thin**: only export `metadata` / `generateMetadata` (or server redirects) and render a `Module*Page` component from `src/modules/<module>/pages/`.
+- Never add `'use client'` to `src/app/template.tsx` or `src/app/layout.tsx`—doing so breaks SSR metadata generation.
+- Keep feature UI, hooks, utils, and API services inside `src/modules/<module>/`. Promote to `src/core/` only when shared across 2+ modules.
 
 ### File & Symbol Naming
-- **Module pages**: `kebab-case.page.tsx` (e.g., `landing.page.tsx`, `news-detail.page.tsx`), exporting `Module<Domain><Name>Page`.
+- **Module pages**: `kebab-case.page.tsx` (e.g., `landing.page.tsx`, `election-detail.page.tsx`), exporting `Module<Domain><Name>Page`.
 - **Page sections**: `src/modules/<module>/pages/section/<page>/<section>.<page>.tsx` (e.g., `hero.landing.tsx`, `bph.about.tsx`).
-- **Components**: `PascalCase.tsx` (e.g., `CardEvent.tsx`, `NewsNavbar.tsx`).
-- **Services**: `kebab-case.service.ts` (e.g., `event.service.ts`), exporting a `<domain>Service` object and response/request TypeScript interfaces.
-- **Hooks**: `use-kebab-case.ts` (e.g., `use-axios.ts`).
+- **Components**: `PascalCase.tsx` (e.g., `CardEvent.tsx`, `AnnouncementNavbar.tsx`).
+- **Services**: `kebab-case.service.ts` (e.g., `announcement.service.ts`), exporting `<domain>Service` and typed request/response interfaces.
+- **Hooks**: `use-kebab-case.ts` (e.g., `use-auth-axios.ts`).
 
-### API & Data Fetching
-- **Client-side fetching**:
-  - Use `useAxios()` (or `useAxiosWithCustomResponseInterceptor`) from `@/core/hooks/use-axios` with `@tanstack/react-query` (`useQuery` / `useMutation`).
-  - Define API endpoints in `src/modules/<module>/services/api/*.service.ts` using helpers from `@/core/services/base.service` (`simpleRequest`, `simpleParamsRequest`, `simpleBodyRequest`, `simpleParamsBodyRequest`, `withEndpoint`, `withParamsEndpoint`).
-  - Note `src/lib/queryClient.ts` sets `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `retry: false`, and `refetchInterval: 60000`. Override per-query only when needed.
-- **Server-side fetching (e.g., `generateMetadata`)**:
-  - Use native `fetch` with `process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL` and Next.js `next: { revalidate }` options.
-- **Storage & Image URLs**:
-  - Always resolve backend image paths with `resolveImageUrl()` or `getStorageUrl()` from `@/lib/utils` instead of concatenating env vars manually.
+### API, Data Fetching & Auth
+- **Public client requests**: Use `useAxios()` from `@/core/hooks/use-axios` with `@tanstack/react-query` (`useQuery` / `useMutation`).
+- **Authenticated client requests (SSO)**: Use `useAuthAxios()` from `@/core/hooks/use-auth-axios` (injects `Bearer` token, clears auth on expiry or `401`). Check auth state via `useIsAuthenticated()` or `useAuthStore` from `@/core/stores/use-auth-store`, and handle logout via `useSsoLogout(audience)` from `@/core/hooks/use-sso-logout`.
+- **Service definitions**: Build endpoints in `src/modules/<module>/services/api/*.service.ts` using helpers from `@/core/services/base.service` (`simpleRequest`, `simpleParamsRequest`, `simpleBodyRequest`, `simpleParamsBodyRequest`, `withEndpoint`, `withParamsEndpoint`).
+- **Query defaults**: `src/lib/queryClient.ts` sets `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `retry: false`, and `refetchInterval: 60000`. Override per query when real-time or one-shot behavior is needed.
+- **Server-side fetching** (`generateMetadata`, `sitemap.ts`, server pages): Use native `fetch` with `process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL` and Next.js `next: { revalidate }` options.
+- **Storage & Image URLs**: Always resolve backend image paths with `resolveImageUrl()` or `getStorageUrl()` from `@/lib/utils`. Never concatenate env vars manually.
 
 ### Subdomain Routing (`src/proxy.ts` & `src/lib/subdomain.ts`)
-- `SUBDOMAIN_ROUTES` maps public subdomains to internal App Router folders (currently `news` → `news-hub`).
-- Requests to `/news-hub/*` on the main host are redirected to `news.<domain>/*` (or `news.localhost:3000/*` locally); requests on `news.<domain>/*` are rewritten internally to `/news-hub/*`.
-- Always use `getNewsUrl()` or `getSubdomainUrl()` from `@/lib/utils` when linking to subdomain routes. Do not hardcode `/news-hub` or domain hostnames.
+- `SUBDOMAIN_ROUTES` maps public subdomains to internal App Router folders:
+  - `news` → `news-hub`
+  - `suaramu` → `elections`
+  - `ngl` → `ngl`
+  - `announcement` → `announcements`
+- Always use `getNewsUrl()`, `getSuaramuUrl()`, `getNglUrl()`, `getAnnouncementUrl()`, or `getSubdomainUrl()` from `@/lib/utils` when linking across subdomains. Never hardcode internal folder prefixes (`/news-hub`, `/elections`, `/announcements`) or production hostnames.
+- When adding a new subdomain, update `SUBDOMAIN_ROUTES` in `src/lib/subdomain.ts`, URL helpers in `src/lib/utils.ts`, and host rules in `src/app/robots.ts` & `src/app/sitemap.ts`.
 
-### Styling & Theme
-- Tailwind CSS v4 is configured in `src/app/globals.css` using `@theme` tokens (`--font-poppins`, `--font-archivo`, `--color-primary`, `--color-secondary`, `--color-tertiary`, `--color-black`, `--color-smoky`). Prefer these theme tokens over arbitrary hex values.
-- Use `cn()` from `@/lib/utils` to merge conditional class names.
-- Dark mode uses class-based toggling (`.dark` on `<html>`, persisted under `localStorage` key `'himaif-theme'`). Ensure new UI components support both light and dark modes.
-- User-facing copy, metadata, and date formatting (`id-ID` locale via `formatTimestamp` / `formatDate` in `@/lib/utils`) are in **Indonesian**.
+### Styling, Theme & Localization
+- Use Tailwind CSS v4 `@theme` tokens defined in `src/app/globals.css` (`--font-poppins`, `--font-archivo`, `--color-primary`, `--color-secondary`, `--color-tertiary`, `--color-black`, `--color-smoky`) over arbitrary hex values.
+- Use `cn()` from `@/lib/utils` for conditional class merging.
+- Dark mode uses class-based toggling (`.dark` on `<html>`, persisted in `localStorage` key `'himaif-theme'`). All new UI must support both light and dark modes.
+- User-facing copy, metadata, and date formatting (`id-ID` locale, `Asia/Jakarta` timezone via `formatTimestamp`, `formatTimestampWithTime`, `formatDate` in `@/lib/utils`) must be in **Indonesian**.
 
-### Environment Variables
-- Refer to `.env.example`: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STORAGE_URL`, `NEXT_PUBLIC_SITE_URL`, and server-only `API_URL`, `STORAGE_URL`.
-- Never commit `.env.local` or hardcode environment-specific URLs or secrets.
+### Environment Variables & Security
+- Refer to `.env.example`: `NEXT_PUBLIC_CONSOLE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STORAGE_URL`, `NEXT_PUBLIC_SITE_URL`, and server-only `API_URL`, `STORAGE_URL`.
+- Never commit `.env.local` or hardcode secrets or environment-specific URLs.
+- Remember that `ops/Dockerfile` runs `npm ci` against `package-lock.json`—keep `package-lock.json` updated whenever modifying `package.json`.
 
 ---
 
 ## 4. Verification & Workflow
 
-- **TypeScript**: Keep `strict: true` clean; avoid `any` (use typed interfaces in `*.service.ts`).
-- **React Compiler**: `reactCompiler: true` is enabled in `next.config.ts`—follow standard Rules of React and avoid mutating props/state or impure render logic.
-- **Checks**: After making code changes, run:
-  - `bun run lint` (or `npm run lint`)
-  - `bun run build` (or `npm run build`) when modifying routes, `next.config.ts`, `proxy.ts`, or shared types.
-- **Docs & Skills**: Check `.docs/` for backend API specifications before implementing new integrations, and follow relevant skills in `.agents/skills/` when working on React/Next.js or UI/UX tasks.
+- **TypeScript**: Keep `strict: true` clean; avoid `any`.
+- **React Compiler**: `reactCompiler: true` is enabled—follow Rules of React (pure renders, no mutating props/state).
+- **Required checks before finishing**:
+  - Run `npm run lint` (or `bun run lint`) after code changes.
+  - Run `npm run build` (or `bun run build`) whenever modifying routes, `next.config.ts`, `src/proxy.ts`, `src/lib/subdomain.ts`, or shared types.
+- **API alignment**: Check `.docs/` before implementing or changing backend integrations.

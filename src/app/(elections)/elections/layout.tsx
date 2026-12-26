@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import ElectionsNavbar from "@/modules/elections/components/ElectionsNavbar";
 import ElectionsFooter from "@/modules/elections/components/ElectionsFooter";
 import { getSuaramuUrl } from "@/lib/utils";
+import MaintenanceView from "@/core/components/maintenance/MaintenanceView";
+import {
+    getSiteSettings,
+    isMaintenanceActiveForScope,
+    mergeSiteSettings,
+} from "@/core/services/settings.service";
 
 export async function generateMetadata(): Promise<Metadata> {
     const siteUrl = getSuaramuUrl();
@@ -28,11 +34,18 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-export default function ElectionsLayout({
+export default async function ElectionsLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const rawSettings = await getSiteSettings();
+    const settings = mergeSiteSettings(rawSettings);
+
+    if (isMaintenanceActiveForScope(settings.status.maintenance, "elections")) {
+        return <MaintenanceView settings={settings} scope="elections" />;
+    }
+
     return (
         <div className="flex min-h-screen flex-col bg-gray-50/50 text-gray-900">
             <ElectionsNavbar />

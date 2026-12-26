@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {
     TalentOrganizationItem,
     TalentProfile,
@@ -94,34 +95,54 @@ const TalentSidebar = ({
                     </h2>
 
                     <ol className="relative border-l border-gray-200 ml-2 space-y-5">
-                        {organizationHistory.map((org, idx) => (
-                            <li
-                                key={`${org.kabinet}-${org.jabatan}-${idx}`}
-                                className="pl-5 relative"
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white ${
-                                        org.is_active ? "bg-emerald-500" : "bg-gray-300"
-                                    }`}
-                                />
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="text-sm font-bold text-gray-900">
-                                        {org.jabatan ?? "Pengurus"}
+                        {organizationHistory.map((org, idx) => {
+                            const href = org.is_active
+                                ? "/about"
+                                : org.kabinet_slug
+                                    ? `/cabinets/${org.kabinet_slug}`
+                                    : null;
+
+                            const content = (
+                                <>
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <p className="text-sm font-bold text-gray-900 group-hover:text-primary transition-colors">
+                                            {org.jabatan ?? "Pengurus"}
+                                        </p>
+                                        {org.is_active && (
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                                Aktif
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-xs text-gray-600 mt-0.5">
+                                        {[org.departemen, org.kabinet, org.year]
+                                            .filter(Boolean)
+                                            .join(" / ")}
                                     </p>
-                                    {org.is_active && (
-                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                                            Aktif
-                                        </span>
+                                </>
+                            );
+
+                            return (
+                                <li
+                                    key={`${org.kabinet}-${org.jabatan}-${idx}`}
+                                    className="pl-5 relative"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white ${
+                                            org.is_active ? "bg-emerald-500" : "bg-gray-300"
+                                        }`}
+                                    />
+                                    {href ? (
+                                        <Link href={href} className="group block">
+                                            {content}
+                                        </Link>
+                                    ) : (
+                                        content
                                     )}
-                                </div>
-                                <p className="text-xs text-gray-600 mt-0.5">
-                                    {[org.departemen, org.kabinet, org.year]
-                                        .filter(Boolean)
-                                        .join(" / ")}
-                                </p>
-                            </li>
-                        ))}
+                                </li>
+                            );
+                        })}
                     </ol>
                 </section>
             )}
